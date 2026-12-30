@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08090b">
+<title>بيت الظلال | ABO ASAD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap');
+:root{--gold:#d5aa62;--red:#b52b32;--glass:rgba(10,12,15,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050607;color:#f4eee5;font-family:Changa,system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;outline:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{pointer-events:auto;background:linear-gradient(145deg,rgba(18,20,23,.94),rgba(5,6,8,.91));border:1px solid rgba(213,170,98,.28);box-shadow:0 20px 70px #000b,inset 0 1px #ffffff0c;border-radius:22px}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 42%,#28302e99,#030405ed 72%)}
+.menu-card{width:min(480px,100%);padding:30px 25px;text-align:center}
+.brand{color:var(--gold);letter-spacing:5px;font-size:12px;font-weight:700}
+h1{font-size:clamp(34px,9vw,54px);line-height:1.15;margin:8px 0 4px;text-shadow:0 5px 30px #b52b3266}
+.sub{color:#b9b2a8;font-size:13px;margin:0 0 24px}
+.btn{width:100%;border:1px solid #d5aa6266;border-radius:13px;padding:13px 16px;margin:6px 0;background:linear-gradient(135deg,#9d733d,#4b3521);color:#fff;font:600 16px Changa;box-shadow:0 7px 20px #0008}
+.btn.secondary{background:#171a1d;border-color:#ffffff20;color:#e7ded1}
+.note{font-size:11px;color:#928d84;line-height:1.8;margin-top:17px}
+#hud{display:none;position:absolute;inset:0}
+.topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hudbox{background:var(--glass);border:1px solid #ffffff20;border-radius:13px;padding:8px 12px;backdrop-filter:blur(10px);font-size:12px}
+#objective{max-width:62%;color:#e9dfd0}
+#battery{color:#e5c78e;white-space:nowrap}
+#cross{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:50%;box-shadow:0 0 8px #fff8}
+#hint{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:#050607bb;border:1px solid #ffffff22;padding:7px 13px;border-radius:10px;font-size:12px;white-space:nowrap;opacity:0;transition:.2s}
+#hint.show{opacity:1}
+#joystick{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:24px;width:126px;height:126px;border-radius:50%;background:#ffffff12;border:1px solid #ffffff35;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:48px;height:48px;border-radius:50%;background:#d5aa6277;border:1px solid #f4d7a0;box-shadow:0 0 18px #d5aa6244}
+#lookzone{position:absolute;right:0;top:18%;width:58%;height:66%;pointer-events:auto}
+.controls{position:absolute;bottom:max(27px,env(safe-area-inset-bottom));right:20px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.action{width:57px;height:57px;border-radius:50%;background:#111820c9;border:1px solid #d5aa6280;color:#f6e8d1;font:600 11px Changa;backdrop-filter:blur(8px)}
+.action:active,.btn:active{transform:scale(.96);filter:brightness(1.2)}
+#run{width:48px;height:48px;margin:auto}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#090b0de8;border:1px solid #b52b3277;border-radius:12px;padding:10px 16px;opacity:0;transition:.25s;white-space:nowrap;font-size:13px}
+#toast.show{opacity:1}
+#overlay{display:none;position:absolute;inset:0;background:#020304d9;align-items:center;justify-content:center;padding:22px;pointer-events:auto}
+#overlay .menu-card{max-width:420px}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 42%,#0009 100%)}
+#damage{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 30%,#8e0000aa);opacity:0;transition:opacity .15s}
+@media(min-width:800px){#joystick{width:140px;height:140px}#stick{left:45px;top:45px}#lookzone{width:50%}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="ui">
+ <div id="menu">
+  <div class="menu-card panel">
+   <div class="brand">ABO ASAD • SURVIVAL HORROR</div>
+   <h1>بيت الظلال</h1>
+   <p class="sub">خمسة أيام… وباب واحد للخلاص</p>
+   <button class="btn" id="start">ابدأ الهروب</button>
+   <button class="btn secondary" id="how">طريقة اللعب</button>
+   <div class="note">استكشف المنزل • اجمع المفتاح • تجنب الحارسة<br>تجربة ثلاثية الأبعاد مصممة للهواتف</div>
+  </div>
+ </div>
+ <div id="hud">
+  <div class="topbar">
+   <div class="hudbox" id="objective">المهمة: اعثر على المفتاح وافتح باب الخروج</div>
+   <div class="hudbox" id="battery">🔦 100%</div>
+  </div>
+  <div id="cross"></div><div id="hint"></div><div id="toast"></div>
+  <div id="joystick"><div id="stick"></div></div>
+  <div id="lookzone"></div>
+  <div class="controls">
+   <button class="action" id="use">تفاعل</button>
+   <button class="action" id="lamp">🔦<br>مصباح</button>
+   <button class="action" id="run">ركض</button>
+   <button class="action" id="pause">Ⅱ</button>
+  </div>
+  <div id="vignette"></div><div id="damage"></div>
+ </div>
+ <div id="overlay"><div class="menu-card panel"><div class="brand">ABO ASAD</div><h1 id="overTitle">توقف مؤقت</h1><p class="sub" id="overText">ابقَ هادئاً… واستمع للأصوات.</p><button class="btn" id="resume">متابعة</button><button class="btn secondary" id="restart">إعادة المحاولة</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const game=$('game');
+if(!window.THREE){$('menu').innerHTML='<div class="menu-card panel"><h1>تعذر تحميل محرك 3D</h1><p>تأكد من اتصال الإنترنت ثم أعد فتح الصفحة.</p></div>';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080b0d);scene.fog=new THREE.FogExp2(0x080b0d,.045);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,90);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;game.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x82909a,0x17100c,.35));
+const moon=new THREE.DirectionalLight(0x9aabbc,.55);moon.position.set(-5,9,3);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+const flashlight=new THREE.SpotLight(0xffe4b4,32,19,Math.PI/7,.42,1.5);flashlight.castShadow=true;flashlight.shadow.mapSize.set(1024,1024);scene.add(flashlight);scene.add(flashlight.target);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const wallMat=mat(0x34302b),floorMat=mat(0x292522),wood=mat(0x493323),dark=mat(0x111416),metal=mat(0x565b5a,.35,.8),blood=mat(0x4a1012);
+function box(x,y,z,sx,sy,sz,material,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o;}
+const floor=box(0,-.18,0,22,.35,22,floorMat,false);
+for(let i=-10;i<=10;i+=2){box(i,.006,0,.035,.012,21,mat(0x39312a),false);box(0,.007,i,21,.012,.035,mat(0x39312a),false)}
+// House perimeter and interior partitions
+box(0,1.7,-10.5,22,3.5,.35,wallMat);box(0,1.7,10.5,22,3.5,.35,wallMat);box(-10.5,1.7,0,.35,3.5,22,wallMat);box(10.5,1.7,0,.35,3.5,22,wallMat);
+box(-3,1.5,-4.5,.28,3,.28,wallMat);box(-6.1,1.5,-2.2,6.2,3,.28,wallMat);box(4.8,1.5,1.5,.28,3,8,wallMat);box(-1,1.5,5.2,8,3,.28,wallMat);
+for(let i=0;i<7;i++){let x=-8+i*2.6;box(x,3.48,0,.12,.1,20,wood,false)}
+// ceiling beams, lamps, furniture
+for(let p of [[-7,-7],[7,-7],[-7,7],[7,7],[0,0]]){let lamp=new THREE.PointLight(0xb58a58,.18,6);lamp.position.set(p[0],2.8,p[1]);scene.add(lamp);box(p[0],3.35,p[1],.5,.12,.5,metal)}
+// furniture
+box(-7,.55,-7,2.5,1.1,1.1,wood);box(-7,1.14,-7,.1,.08,1.15,metal);
+box(7,.5,-6,2,1,1.3,dark);box(7,1.02,-6,2.1,.12,1.4,wood);
+box(-7,.9,5,1.5,1.8,.65,wood);for(let y=.35;y<1.6;y+=.4)box(-7,y,4.64,1.4,.045,.04,metal);
+box(1,.55,-7,2.4,1.1,.9,wood);box(1,1.13,-7,2.5,.08,1,mat(0x34201a));
+const door=box(0,1.35,-10.28,1.7,2.7,.18,wood);let knob=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),metal);knob.position.set(.62,1.3,-10.12);scene.add(knob);
+for(let i=0;i<5;i++){let stain=new THREE.Mesh(new THREE.CircleGeometry(.3+Math.random()*.3,16),blood);stain.rotation.x=-Math.PI/2;stain.position.set(-6+Math.random()*12,.012,-8+Math.random()*15);scene.add(stain)}
+// keys and collectibles
+const keyGroup=new THREE.Group();let ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,20),mat(0xd6a947,.25,.8));ring.rotation.x=Math.PI/2;keyGroup.add(ring);let shaft=box(0,0,0,.42,.055,.06,mat(0xd6a947,.25,.8),false);shaft.position.x=.28;keyGroup.add(shaft);keyGroup.position.set(7,.25,5.5);scene.add(keyGroup);
+const player={x:0,z:7.5,yaw:Math.PI,pitch:0,hasKey:false,battery:100,alive:true,paused:true,flash:true,running:false,day:5};
+camera.position.set(player.x,1.62,player.z);
+const enemy=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.9,5,8),mat(0x292326));body.position.y=1.05;enemy.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xaaa096));head.position.y=1.95;enemy.add(head);
+for(let x of [-.13,.13]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xb20b13,.3));eye.position.set(x,2,.29);enemy.add(eye)}
+let armMat=mat(0x393033);for(let x of [-.48,.48]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.7,4,6),armMat);arm.position.set(x,1.12,0);arm.rotation.z=x*.7;enemy.add(arm)}
+enemy.position.set(-7,0,-7);scene.add(enemy);
+const colliders=[[-10.5,0,.5,21], [10.5,0,.5,21],[0,-10.5,21,.5],[0,10.5,21,.5],[-3,-4.5,.35,6],[-6.1,-2.2,6.2,.35],[4.8,1.5,.35,8],[-1,5.2,8,.35]];
+function blocked(x,z){if(Math.abs(x)>9.6||Math.abs(z)>9.6)return true;for(const [cx,cz,w,d] of colliders){if(Math.abs(x-cx)<w/2+.35&&Math.abs(z-cz)<d/2+.35)return true}return false}
+let joy={x:0,y:0},look={active:false,x:0,y:0},last=performance.now(),toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function showHint(t){$('hint').textContent=t;$('hint').classList.toggle('show',!!t)}
+function updateLamp(){flashlight.visible=player.flash; $('battery').textContent='🔦 '+Math.ceil(player.battery)+'%'}
+function interact(){if(player.paused||!player.alive)return;let d=Math.hypot(player.x-keyGroup.position.x,player.z-keyGroup.position.z);if(!player.hasKey&&d<1.7){player.hasKey=true;keyGroup.visible=false;toast('حصلت على المفتاح! توجه إلى باب الخروج.');$('objective').textContent='المهمة: عد إلى الباب وافتحه';return}
+let dd=Math.hypot(player.x,player.z+10.2);if(dd<2.2){if(player.hasKey){win()}else toast('الباب مقفل… ابحث عن المفتاح الذهبي.');return}toast('لا يوجد شيء يمكنك استخدامه هنا.')}
+function win(){player.paused=true;$('overTitle').textContent='نجوت من المنزل!';$('overText').textContent='أحسنت… لقد وجدت طريق الخلاص.';$('resume').style.display='none';$('overlay').style.display='flex'}
+function lose(){player.alive=false;player.paused=true;$('overTitle').textContent='لقد أمسكَت بك!';$('overText').textContent='الحارسة سمعت خطواتك. حاول مجدداً وكن أكثر هدوءاً.';$('resume').style.display='none';$('overlay').style.display='flex'}
+function start(){player.x=0;player.z=7.5;player.yaw=Math.PI;player.pitch=0;player.hasKey=false;player.battery=100;player.alive=true;player.paused=false;player.flash=true;keyGroup.visible=true;enemy.position.set(-7,0,-7);$('menu').style.display='none';$('overlay').style.display='none';$('hud').style.display='block';$('resume').style.display='block';$('objective').textContent='المهمة: اعثر على المفتاح الذهبي وافتح باب الخروج';updateLamp();toast('تحرك بهدوء… هناك من يتجول في المنزل.')}
+function pause(){if(!player.alive)return;player.paused=true;$('overTitle').textContent='توقف مؤقت';$('overText').textContent='استمع جيداً… قد تسمع خطوات الحارسة.';$('resume').style.display='block';$('overlay').style.display='flex'}
+$('start').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{$('overlay').style.display='none';player.paused=false};$('pause').onclick=pause;$('use').onclick=interact;$('lamp').onclick=()=>{player.flash=!player.flash;updateLamp()};$('how').onclick=()=>toast('اسحب يساراً للحركة، واسحب يميناً للنظر. اجمع المفتاح ثم اهرب.');
+$('run').addEventListener('touchstart',e=>{e.preventDefault();player.running=true});['touchend','touchcancel'].forEach(ev=>$('run').addEventListener(ev,()=>player.running=false));$('run').addEventListener('mousedown',()=>player.running=true);$('run').addEventListener('mouseup',()=>player.running=false);
+const joyEl=$('joystick'),stick=$('stick');function joyMove(e){let r=joyEl.getBoundingClientRect(),t=e.touches?e.touches[0]:e;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx*=max/len;dy*=max/len}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joyEl.addEventListener('touchstart',e=>{e.preventDefault();joyMove(e)},{passive:false});joyEl.addEventListener('touchmove',e=>{e.preventDefault();joyMove(e)},{passive:false});joyEl.addEventListener('touchend',()=>{joy.x=joy.y=0;stick.style.transform=''}); 
+let mouseLook=false;const lookEl=$('lookzone');lookEl.addEventListener('touchstart',e=>{let t=e.changedTouches[0];look.active=true;look.x=t.clientX;look.y=t.clientY},{passive:true});lookEl.addEventListener('touchmove',e=>{if(!look.active)return;let t=e.changedTouches[0];player.yaw-=(t.clientX-look.x)*.006;player.pitch-=(t.clientY-look.y)*.004;player.pitch=Math.max(-.65,Math.min(.65,player.pitch));look.x=t.clientX;look.y=t.clientY},{passive:true});lookEl.addEventListener('touchend',()=>look.active=false);
+lookEl.addEventListener('mousedown',e=>{mouseLook=true;look.x=e.clientX;look.y=e.clientY});window.addEventListener('mousemove',e=>{if(!mouseLook)return;player.yaw-=(e.clientX-look.x)*.004;player.pitch-=(e.clientY-look.y)*.003;player.pitch=Math.max(-.65,Math.min(.65,player.pitch));look.x=e.clientX;look.y=e.clientY});window.addEventListener('mouseup',()=>mouseLook=false);
+window.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')interact();if(e.key==='Shift')player.running=true;if(e.key==='Escape')pause()});window.addEventListener('keyup',e=>{if(e.key==='Shift')player.running=false});
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;if(!player.paused&&player.alive){
+ let forward=-joy.y,side=joy.x,speed=player.running?4.2:2.35;let fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+ let nx=player.x+(fx*forward+rx*side)*speed*dt,nz=player.z+(fz*forward+rz*side)*speed*dt;
+ if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;
+ player.battery=Math.max(0,player.battery-(player.flash?.9:0)*dt);if(player.battery===0)player.flash=false;
+ camera.position.set(player.x,1.62,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+ flashlight.position.copy(camera.position);let dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);flashlight.target.position.copy(camera.position).add(dir.multiplyScalar(5));
+ let ed=Math.hypot(enemy.position.x-player.x,enemy.position.z-player.z),ex=player.x-enemy.position.x,ez=player.z-enemy.position.z;
+ if(ed<10){let sp=ed<3?1.65:1.05;enemy.position.x+=ex/ed*sp*dt;enemy.position.z+=ez/ed*sp*dt;enemy.lookAt(player.x,0,player.z)}
+ if(ed<.9){$('damage').style.opacity='.8';lose()}else $('damage').style.opacity='0';
+ let kd=Math.hypot(player.x-keyGroup.position.x,player.z-keyGroup.position.z),dd=Math.hypot(player.x,player.z+10.2);
+ showHint(!player.hasKey&&kd<1.8?'اضغط «تفاعل» لالتقاط المفتاح':dd<2.3?'اضغط «تفاعل» لفتح الباب':'');
+ updateLamp();
+ }
+ keyGroup.rotation.y+=dt*.8;keyGroup.position.y=.25+Math.sin(now*.002)*.08;
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+})();
+</script>
+</body></html>
